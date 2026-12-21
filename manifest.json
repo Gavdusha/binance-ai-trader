@@ -1,0 +1,10 @@
+{
+  "name": "Binance AI Trader",
+  "short_name": "AI Trader",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#111827",
+  "description": "Учебный помощник для анализа Binance Spot",
+  "icons": []
+}
