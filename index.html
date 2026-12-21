@@ -1,164 +1,59 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111827">
-<meta name="description" content="Личный помощник для анализа рынка Binance Spot">
-<link rel="manifest" href="manifest.json">
-<title>Binance AI Trader</title>
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><link rel="manifest" href="./manifest.json"><title>Binance AI Trader 2.0</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--muted:#9aa7bd;--line:#26334c;--gold:#f0b90b;--green:#25c685;--red:#ff667a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:680px;margin:auto;padding:18px 16px 34px}
-header{display:flex;align-items:center;gap:12px;margin:6px 0 22px}
-.logo{width:46px;height:46px;border-radius:14px;background:var(--gold);color:#111;display:grid;place-items:center;font-size:25px;font-weight:900}
-h1{font-size:19px;margin:0}header small,.muted{color:var(--muted)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.price{font-size:29px;font-weight:750;letter-spacing:-.7px;margin:5px 0}
-.pair{font-weight:700;font-size:17px}
-button,select{background:#202c43;color:white;border:1px solid #35445f;border-radius:12px;padding:12px 14px;font:inherit}
-button.primary{background:var(--gold);color:#171717;border:0;font-weight:800;width:100%;padding:15px;margin-top:12px}
-button:disabled{opacity:.55}
-.pills{display:flex;gap:8px}.pill{padding:7px 10px;border-radius:9px;background:#202c43;color:#cbd5e1;font-size:13px}
-.pill.active{background:var(--gold);color:#111;font-weight:700}
-.signal{font-size:22px;font-weight:800;margin:7px 0}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.metric{background:#10182a;border-radius:12px;padding:12px}.metric b{display:block;font-size:18px;margin-top:5px}
-.label{font-size:12px;color:var(--muted)}
-canvas{width:100%;height:180px;display:block}
-ul{padding-left:19px;color:#d8dfeb;line-height:1.55}
-.note{font-size:12px;color:var(--muted);line-height:1.5}
-.status{font-size:12px;color:var(--muted);margin-top:8px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
-</style>
-</head>
-<body>
-<main>
-<header><div class="logo">₿</div><div><h1>BINANCE AI TRADER</h1><small>Личный помощник · Spot · режим обучения</small></div></header>
-
-<section class="panel">
- <div class="row"><span class="pair">BTC / USDT</span><span class="pill">BINANCE SPOT</span></div>
- <div class="price" id="price">Загрузка…</div>
- <div class="muted" id="change">Получаем рыночные данные</div>
- <div class="status" id="updated">Источник: публичные данные Binance</div>
-</section>
-
-<section class="panel">
- <div class="row"><b>График цены</b><div class="pills"><button class="pill active" id="tf15">15м</button><button class="pill" id="tf1h">1ч</button></div></div>
- <canvas id="chart" width="640" height="220" aria-label="График цены BTC"></canvas>
- <div class="note">Упрощённый график закрытий свечей. Это не полноценный терминал Binance.</div>
-</section>
-
-<section class="panel">
- <div class="row"><b>Анализ рынка</b><span class="pill" id="analysisTf">15 минут</span></div>
- <div class="signal yellow" id="signal">Ожидание анализа</div>
- <div class="muted" id="summary">Нажми «Анализировать рынок».</div>
- <div class="grid" style="margin-top:14px">
-  <div class="metric"><span class="label">EMA 50</span><b id="ema50">—</b></div>
-  <div class="metric"><span class="label">EMA 200</span><b id="ema200">—</b></div>
-  <div class="metric"><span class="label">RSI 14</span><b id="rsi">—</b></div>
-  <div class="metric"><span class="label">Объём / средний</span><b id="vol">—</b></div>
- </div>
- <ul id="reasons"><li>Показатели появятся после анализа.</li></ul>
- <button class="primary" id="analyze">АНАЛИЗИРОВАТЬ РЫНОК</button>
- <div class="status" id="status">Готов к запуску.</div>
-</section>
-
-<section class="panel">
- <b>Что означает сигнал?</b>
- <ul>
-  <li><b class="green">Потенциальный рост</b> — несколько индикаторов указывают вверх.</li>
-  <li><b class="red">Потенциальное снижение</b> — несколько индикаторов указывают вниз.</li>
-  <li><b class="yellow">Ожидание</b> — сигналы смешанные или недостаточно данных.</li>
- </ul>
- <p class="note">Это учебная техническая оценка, а не прогноз и не рекомендация купить или продать. Индикаторы могут ошибаться. Приложение не размещает ордера и не запрашивает API-ключи.</p>
-</section>
-<footer>Binance AI Trader · Первая учебная версия</footer>
-</main>
+:root{color-scheme:dark;--bg:#0b1020;--p:#151d30;--m:#9aa7bd;--l:#26334c;--g:#f0b90b;--up:#25c685;--dn:#ff667a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:15px system-ui}main{max-width:720px;margin:auto;padding:18px 16px 34px}
+header{display:flex;gap:12px;align-items:center;margin:6px 0 20px}.logo{width:46px;height:46px;border-radius:14px;background:var(--g);color:#111;display:grid;place-items:center;font-size:25px;font-weight:900}h1{font-size:19px;margin:0}header small,.muted,.note,.status{color:var(--m)}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:17px;padding:16px;margin:12px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.price{font-size:29px;font-weight:750;margin:5px 0}.pair{font-weight:700;font-size:17px}.tag,.pill{padding:7px 10px;border-radius:9px;background:#202c43;color:#cbd5e1;font-size:13px;border:0}
+button{background:#202c43;color:white;border:1px solid #35445f;border-radius:12px;padding:11px 13px;font:inherit}.pill.active{background:var(--g);color:#111;font-weight:700}
+.primary{background:var(--g);color:#171717;border:0;font-weight:800;width:100%;padding:15px;margin-top:12px}.signal{font-size:20px;font-weight:800;margin:7px 0}.green{color:var(--up)}.red{color:var(--dn)}.yellow{color:var(--g)}
+.grid,.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric,.subcard{background:#10182a;border-radius:12px;padding:12px;min-width:0}.metric b{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}.label{font-size:12px;color:var(--m)}
+canvas{width:100%;height:180px;display:block}ul{padding-left:19px;color:#d8dfeb;line-height:1.55}.note,.status{font-size:12px;line-height:1.5}.status{margin-top:8px}.subcard h3{margin:0 0 8px;font-size:15px}.subcard .signal{font-size:15px}
+.warning{border-left:3px solid var(--g);padding:10px;background:#211e16;border-radius:8px;color:#f5df9b;line-height:1.5}footer{text-align:center;color:var(--m);font-size:11px;padding:15px}
+@media(max-width:420px){.cards{grid-template-columns:1fr}.price{font-size:26px}}
+</style></head><body><main>
+<header><div class="logo">₿</div><div><h1>BINANCE AI TRADER 2.0</h1><small>Учебный помощник · Binance Spot · без ордеров</small></div></header>
+<section class="panel"><div class="row"><span class="pair">BTC / USDT</span><span class="tag">BINANCE SPOT</span></div>
+<div class="price" id="price">Загрузка…</div><div id="change" class="muted">Получаем рыночные данные</div>
+<div class="status" id="updated">Источник: публичные данные Binance</div><div class="status">Автообновление котировок: каждые 30 секунд</div></section>
+<section class="panel"><div class="row"><b>График цены</b><div><button class="pill active" id="tf15">15м</button> <button class="pill" id="tf1h">1ч</button></div></div>
+<canvas id="chart" width="640" height="220"></canvas><div class="note">Упрощённый график закрытий свечей, не полноценный терминал Binance.</div></section>
+<section class="panel"><div class="row"><b>Сводный анализ</b><span class="tag" id="sync">Ожидание</span></div>
+<div class="signal yellow" id="overall">Ожидание анализа</div><div class="muted" id="summary">Нажми «Обновить и проанализировать».</div><div id="reversal" style="margin-top:12px"></div>
+<div class="cards" style="margin-top:13px"><div class="subcard"><h3>Таймфрейм 1 час</h3><div id="hSignal" class="signal yellow">Нет данных</div><div id="hBrief" class="note">—</div></div>
+<div class="subcard"><h3>Таймфрейм 15 минут</h3><div id="mSignal" class="signal yellow">Нет данных</div><div id="mBrief" class="note">—</div></div></div>
+<button class="primary" id="analyze">ОБНОВИТЬ И ПРОАНАЛИЗИРОВАТЬ</button><div class="status" id="status">Готов к запуску.</div></section>
+<section class="panel"><b>Показатели выбранного графика</b><div class="grid" style="margin-top:12px">
+<div class="metric"><span class="label">EMA 50</span><b id="ema50">—</b></div><div class="metric"><span class="label">EMA 200</span><b id="ema200">—</b></div>
+<div class="metric"><span class="label">RSI 14</span><b id="rsi">—</b></div><div class="metric"><span class="label">Объём / средний</span><b id="vol">—</b></div></div><ul id="details"><li>Показатели появятся после анализа.</li></ul></section>
+<section class="panel"><b>Как читать результат</b><ul><li><b class="green">Потенциальный рост</b> — индикаторы указывают вверх.</li><li><b class="red">Потенциальное снижение</b> — индикаторы указывают вниз.</li><li><b class="yellow">Ожидание</b> — сигналы смешанные.</li><li><b class="yellow">Возможен разворот</b> — предварительные признаки смены импульса, не подтверждение.</li></ul>
+<p class="note">Учебная техническая оценка, не прогноз и не рекомендация купить или продать. Индикаторы могут ошибаться. Приложение не размещает ордера и не запрашивает API-ключи.</p></section>
+<footer>Binance AI Trader 2.0 · Учебная версия</footer></main>
 <script>
-const API='https://api.binance.com/api/v3';
-let interval='15m', candles=[];
-const $=id=>document.getElementById(id);
-const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-async function getJSON(url){
- const r=await fetch(url,{cache:'no-store'});
- if(!r.ok) throw new Error('Binance ответил: HTTP '+r.status);
- return r.json();
-}
-function ema(values,period){
- const k=2/(period+1); let e=values[0];
- for(let i=1;i<values.length;i++) e=values[i]*k+e*(1-k);
- return e;
-}
-function rsi(values,period=14){
- let gains=0,losses=0;
- for(let i=values.length-period;i<values.length;i++){
-  const d=values[i]-values[i-1]; if(d>=0) gains+=d; else losses-=d;
- }
- const ag=gains/period, al=losses/period;
- if(al===0) return 100;
- return 100-(100/(1+ag/al));
-}
-function draw(values){
- const c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;
- ctx.clearRect(0,0,w,h);
- if(!values.length)return;
- const lo=Math.min(...values),hi=Math.max(...values),pad=18,span=(hi-lo)||1;
- ctx.strokeStyle='#26334c';ctx.lineWidth=1;
- for(let j=1;j<4;j++){let y=j*h/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
- ctx.strokeStyle='#f0b90b';ctx.lineWidth=3;ctx.beginPath();
- values.forEach((v,i)=>{const x=pad+i*(w-2*pad)/(values.length-1);const y=h-pad-(v-lo)/span*(h-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
- ctx.stroke();
-}
-async function load(){
- $('status').textContent='Загружаем данные Binance…';
- const [ticker,kl]=await Promise.all([
-  getJSON(API+'/ticker/24hr?symbol=BTCUSDT'),
-  getJSON(API+'/klines?symbol=BTCUSDT&interval='+interval+'&limit=250')
- ]);
- const last=Number(ticker.lastPrice),pct=Number(ticker.priceChangePercent);
- $('price').textContent='$'+fmt(last);
- $('change').textContent=(pct>=0?'+':'')+pct.toFixed(2)+'% за 24 часа';
- $('change').className=pct>=0?'green':'red';
- candles=kl.map(k=>({close:Number(k[4]),volume:Number(k[5])}));
- draw(candles.slice(-80).map(x=>x.close));
- $('updated').textContent='Обновлено: '+new Date().toLocaleTimeString();
- $('analysisTf').textContent=interval==='15m'?'15 минут':'1 час';
- $('status').textContent='Данные загружены. Нажми анализ.';
-}
-function analyze(){
- if(candles.length<205) throw new Error('Недостаточно свечей для расчёта EMA 200.');
- const closes=candles.map(x=>x.close),vols=candles.map(x=>x.volume);
- const e50=ema(closes.slice(-200),50),e200=ema(closes.slice(-200),200);
- const rv=rsi(closes,14),vNow=vols[vols.length-1],vAvg=vols.slice(-21,-1).reduce((a,b)=>a+b,0)/20;
- $('ema50').textContent=fmt(e50);$('ema200').textContent=fmt(e200);
- $('rsi').textContent=rv.toFixed(1);$('vol').textContent=(vNow/vAvg).toFixed(2)+'×';
- let up=0,down=0,reasons=[];
- if(e50>e200){up++;reasons.push('EMA 50 выше EMA 200: признак восходящего тренда.')}
- else{down++;reasons.push('EMA 50 ниже EMA 200: признак нисходящего тренда.')}
- if(closes.at(-1)>e50){up++;reasons.push('Цена выше EMA 50.')}else{down++;reasons.push('Цена ниже EMA 50.')}
- if(rv>55){up++;reasons.push('RSI выше 55: импульс относительно сильный.')}
- else if(rv<45){down++;reasons.push('RSI ниже 45: импульс относительно слабый.')}
- else reasons.push('RSI в нейтральной зоне.')
- if(vNow>vAvg*1.3) reasons.push('Объём последней свечи выше среднего более чем на 30%.');
- else reasons.push('Объём не показывает выраженного всплеска.');
- let title='ОЖИДАНИЕ',cls='yellow',summary='Сигналы смешанные — лучше дождаться более ясной картины.';
- if(up>=2&&up>down){title='ПОТЕНЦИАЛЬНЫЙ РОСТ';cls='green';summary='Большинство выбранных индикаторов указывает вверх.'}
- if(down>=2&&down>up){title='ПОТЕНЦИАЛЬНОЕ СНИЖЕНИЕ';cls='red';summary='Большинство выбранных индикаторов указывает вниз.'}
- $('signal').textContent=title;$('signal').className='signal '+cls;$('summary').textContent=summary;
- $('reasons').innerHTML=reasons.map(x=>'<li>'+x+'</li>').join('');
- $('status').textContent='Анализ завершён: '+new Date().toLocaleTimeString();
-}
-$('analyze').addEventListener('click',async()=>{
- $('analyze').disabled=true;
- try{await load();analyze()}catch(e){$('status').textContent='Ошибка: '+e.message+' Проверь интернет или попробуй позже.'}
- finally{$('analyze').disabled=false}
-});
-$('tf15').onclick=async()=>{interval='15m';$('tf15').classList.add('active');$('tf1h').classList.remove('active');try{await load()}catch(e){$('status').textContent=e.message}};
-$('tf1h').onclick=async()=>{interval='1h';$('tf1h').classList.add('active');$('tf15').classList.remove('active');try{await load()}catch(e){$('status').textContent=e.message}};
-load().catch(e=>{$('price').textContent='Нет соединения';$('status').textContent='Не удалось получить данные: '+e.message});
-if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script>
-</body></html>
+const API='https://api.binance.com/api/v3', $=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+let selected='15m',D={};
+async function get(url){let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('Binance HTTP '+r.status);return r.json()}
+function parse(k){return{c:k.map(x=>+x[4]),v:k.map(x=>+x[5])}}
+function ema(a,p){let k=2/(p+1),e=a[0];for(let i=1;i<a.length;i++)e=a[i]*k+e*(1-k);return e}
+function rsi(a,end,p=14){let g=0,l=0;for(let i=end-p+1;i<=end;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}let ag=g/p,al=l/p;return al===0?100:100-100/(1+ag/al)}
+function draw(a){let c=$('chart'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);if(!a.length)return;let lo=Math.min(...a),hi=Math.max(...a),pad=18,s=(hi-lo)||1;x.strokeStyle='#26334c';for(let j=1;j<4;j++){let y=j*h/4;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}x.strokeStyle='#f0b90b';x.lineWidth=3;x.beginPath();a.forEach((v,i)=>{let xx=pad+i*(w-2*pad)/(a.length-1),yy=h-pad-(v-lo)/s*(h-2*pad);i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.stroke()}
+async function fetchAll(){let [t,k15,k1h]=await Promise.all([get(API+'/ticker/24hr?symbol=BTCUSDT'),get(API+'/klines?symbol=BTCUSDT&interval=15m&limit=250'),get(API+'/klines?symbol=BTCUSDT&interval=1h&limit=250')]);D['15m']=parse(k15);D['1h']=parse(k1h);let p=+t.lastPrice,ch=+t.priceChangePercent;$('price').textContent='$'+fmt(p);$('change').textContent=(ch>=0?'+':'')+ch.toFixed(2)+'% за 24 часа';$('change').className=ch>=0?'green':'red';$('updated').textContent='Последнее обновление: '+new Date().toLocaleTimeString();draw(D[selected].c.slice(-80))}
+function analyze(tf){let {c,v}=D[tf];if(!c||c.length<205)throw Error('Недостаточно свечей: '+tf);let i=c.length-1,e50=ema(c,50),e200=ema(c,200),rv=rsi(c,i),prev=rsi(c,i-1),avg=v.slice(-21,-1).reduce((a,b)=>a+b,0)/20,vr=avg?v[i]/avg:0,up=0,down=0,why=[];
+if(e50>e200){up++;why.push('EMA 50 выше EMA 200 — признак восходящего тренда.')}else{down++;why.push('EMA 50 ниже EMA 200 — признак нисходящего тренда.')}
+if(c[i]>e50){up++;why.push('Цена выше EMA 50.')}else{down++;why.push('Цена ниже EMA 50.')}
+if(rv>55){up++;why.push('RSI выше 55 — импульс относительно сильный.')}else if(rv<45){down++;why.push('RSI ниже 45 — импульс относительно слабый.')}else why.push('RSI в нейтральной зоне.');
+why.push(vr>1.3?'Объём последней свечи выше среднего более чем на 30%.':'Объём не показывает выраженного всплеска.');
+let title='ОЖИДАНИЕ',cls='yellow',brief='Сигналы смешанные.';if(up>=2&&up>down){title='ПОТЕНЦИАЛЬНЫЙ РОСТ';cls='green';brief='Большинство индикаторов указывает вверх.'}if(down>=2&&down>up){title='ПОТЕНЦИАЛЬНОЕ СНИЖЕНИЕ';cls='red';brief='Большинство индикаторов указывает вниз.'}
+let reversal=null;if(rv<35&&rv>prev&&c[i]>c[i-1])reversal='Возможен отскок вверх: RSI ниже 35 начал расти, последняя цена выше предыдущей.';if(rv>65&&rv<prev&&c[i]<c[i-1])reversal='Возможен откат вниз: RSI выше 65 начал снижаться, последняя цена ниже предыдущей.';
+return{tf,e50,e200,rv,vr,up,down,title,cls,brief,why,reversal}}
+function render(){let h=analyze('1h'),m=analyze('15m');$('hSignal').textContent=h.title;$('hSignal').className='signal '+h.cls;$('hBrief').textContent='RSI '+h.rv.toFixed(1)+' · EMA50 '+fmt(h.e50);$('mSignal').textContent=m.title;$('mSignal').className='signal '+m.cls;$('mBrief').textContent='RSI '+m.rv.toFixed(1)+' · EMA50 '+fmt(m.e50);
+let title='ОЖИДАНИЕ',cls='yellow',sum='Таймфреймы расходятся или нет достаточного подтверждения.';if(h.cls===m.cls&&h.cls!=='yellow'){title=h.title;cls=h.cls;sum='Оба таймфрейма показывают одинаковое направление. Это не гарантия продолжения движения.'}
+$('overall').textContent=title;$('overall').className='signal '+cls;$('summary').textContent=sum;let rev=[];if(h.reversal)rev.push('1 час: '+h.reversal);if(m.reversal)rev.push('15 минут: '+m.reversal);$('reversal').innerHTML=rev.length?'<div class="warning"><b>Предварительное предупреждение о возможном развороте</b><br>'+rev.join('<br>')+'<br><small>Это ранний признак, а не подтверждённый разворот.</small></div>':'<div class="note">Явного предварительного признака разворота по простому правилу RSI пока нет.</div>';
+let a=analyze(selected);$('ema50').textContent=fmt(a.e50);$('ema200').textContent=fmt(a.e200);$('rsi').textContent=a.rv.toFixed(1);$('vol').textContent=a.vr.toFixed(2)+'×';$('details').innerHTML=a.why.map(x=>'<li>'+x+'</li>').join('');$('sync').textContent='Оба интервала обновлены';$('status').textContent='Анализ завершён: '+new Date().toLocaleTimeString()}
+async function refresh(){let b=$('analyze');if(b.disabled)return;b.disabled=true;try{$('status').textContent='Обновляем котировки и свечи…';await fetchAll();render()}catch(e){$('status').textContent='Ошибка: '+e.message+' Проверь интернет и попробуй позже.'}finally{b.disabled=false}}
+$('analyze').onclick=refresh;$('tf15').onclick=()=>{selected='15m';$('tf15').classList.add('active');$('tf1h').classList.remove('active');if(D['15m']){draw(D['15m'].c.slice(-80));render()}};$('tf1h').onclick=()=>{selected='1h';$('tf1h').classList.add('active');$('tf15').classList.remove('active');if(D['1h']){draw(D['1h'].c.slice(-80));render()}};
+refresh();setInterval(refresh,30000);
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
