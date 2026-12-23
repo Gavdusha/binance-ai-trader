@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#142d57"/><stop offset="1" stop-color="#071323"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe17a"/><stop offset="1" stop-color="#e6a900"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/><rect x="13" y="13" width="486" height="486" rx="102" fill="none" stroke="url(#gold)" stroke-width="14"/>
+<path d="M92 360h328" stroke="#284b77" stroke-width="12" stroke-linecap="round"/><path d="M112 330l64-65 53 24 68-110 54 49 49-58" fill="none" stroke="#f0b90b" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M378 170h22v22" fill="none" stroke="#f0b90b" stroke-width="14" stroke-linecap="round"/>
+<path d="M256 95v35" stroke="#f7c52b" stroke-width="15" stroke-linecap="round"/><circle cx="256" cy="82" r="15" fill="#f7c52b"/>
+<rect x="142" y="142" width="228" height="190" rx="58" fill="#dbe7f7" stroke="#f0b90b" stroke-width="13"/><rect x="164" y="170" width="184" height="126" rx="36" fill="#10233e"/>
+<rect x="190" y="207" width="46" height="38" rx="15" fill="#36e0b0"/><rect x="276" y="207" width="46" height="38" rx="15" fill="#36e0b0"/><path d="M211 270q45 28 90 0" fill="none" stroke="#f0b90b" stroke-width="12" stroke-linecap="round"/>
+<path d="M142 220h-31q-24 0-24 24v45q0 24 24 24h31M370 220h31q24 0 24 24v45q0 24-24 24h-31" fill="none" stroke="#f0b90b" stroke-width="17" stroke-linecap="round"/>
+<path d="M204 332v42q0 28 28 28h48q28 0 28-28v-42" fill="#dbe7f7" stroke="#f0b90b" stroke-width="12"/>
+<text x="256" y="457" text-anchor="middle" font-family="Arial,sans-serif" font-size="38" font-weight="800" fill="#ffd34e">AI TRADER</text></svg>
