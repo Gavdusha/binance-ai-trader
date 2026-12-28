@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binance AI Trader 4.0</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b1018;color:white;font:16px Arial;padding:16px;margin:0}
+h1{color:#f0b90b;font-size:25px}
+section{background:#161e2b;padding:16px;margin:12px 0;border-radius:12px}
+button{padding:14px;margin:5px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.start{background:#0ecb81}
+.stop{background:#f6465d;color:white}
+#price{font-size:32px;color:#f0b90b}
+canvas{width:100%;height:250px}
+small{color:#aab5c5}
+</style>
+</head>
+<body>
+<h1>🤖 Binance AI Trader 4.0</h1>
+<p>BTC/USDT · Автоматическая учебная торговля</p>
+<section>
+<button class="start" onclick="start()">▶ Запустить</button>
+<button class="stop" onclick="stop()">■ Остановить</button>
+<p id="status">Агент остановлен</p>
+<p id="price">—</p>
+<canvas id="chart"></canvas>
+<p id="analysis">Ожидание данных</p>
+</section>
+<section>
+<h2>💰 Виртуальный счёт</h2>
+<p id="balance"></p>
+<p id="equity"></p>
+<p id="profit"></p>
+<p id="position"></p>
+<p id="stats"></p>
+<small>Риск до 1% · Стоп 1% · Цель 2% · Комиссия 0,1% за операцию</small>
+</section>
+<section>
+<h2>📋 История сделок</h2>
+<div id="history"></div>
+</section>
+<script>
+const el=id=>document.getElementById(id);
+const fee=0.001;
+let cash=100,position=null,history=[];
+let active=false,busy=false,lastCandle=0,price=0;
+let storageOK=true;
+try{
+let saved=JSON.parse(localStorage.getItem('trader4')||'null');
+if(saved){
+cash=saved.cash;
+position=saved.position;
+history=saved.history;
+lastCandle=saved.lastCandle||0;
+}
+}catch(e){storageOK=false;}
+
+function persist(){
+try{
+localStorage.setItem('trader4',JSON.stringify({
+cash,position,history,lastCandle
+}));
+}catch(e){storageOK=false;}
+}
+
+function ema(a,n){
+let v=a[0],k=2/(n+1);
+return a.map(x=>v=x*k+v*(1-k));
+}
+
+function rsi(a,n=14){
+let g=0,l=0;
+for(let i=1;i<=n;i++){
+let d=a[i]-a[i-1];
+g+=Math.max(d,0);
+l+=Math.max(-d,0);
+}
+g/=n;l/=n;
+for(let i=n+1;i<a.length;i++){
+let d=a[i]-a[i-1];
+g=(g*(n-1)+Math.max(d,0))/n;
+l=(l*(n-1)+Math.max(-d,0))/n;
+}
+return l===0?(g===0?50:100):100-100/(1+g/l);
+}
+
+async function candles(interval){
+let url='https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval='+interval+'&limit=250';
+let response=await fetch(url,{cache:'no-store'});
+if(!response.ok)throw Error('API');
+let rows=await response.json();
+if(!Array.isArray(rows)||rows.length<100)
+throw Error('Данные');
+return rows;
+}
+
+function indicators(rows){
+let a=rows.map(x=>+x[4]);
+let fast=ema(a,12),slow=ema(a,26);
+let macd=fast.map((v,i)=>v-slow[i]);
+return {
+rsi:rsi(a),
+ema20:ema(a,20).at(-1),
+ema50:ema(a,50).at(-1),
+macd:macd.at(-1),
+signal:ema(macd,9).at(-1)
+};
+}
+
+function openTrade(p){
+let stop=p*0.99;
+let lossPerUnit=p*(1+fee)-stop*(1-fee);
+let qty=Math.min(cash*0.01/lossPerUnit,
+cash/(p*(1+fee)));
+if(qty<=0)return;
+let cost=qty*p*(1+fee);
+cash-=cost;
+position={entry:p,qty,cost,stop,target:p*1.02};
+persist();
+}
+
+function closeTrade(p,reason){
+let proceeds=position.qty*p*(1-fee);
+let pnl=proceeds-position.cost;
+cash+=proceeds;
+history.unshift({
+date:new Date().toLocaleString(),
+entry:position.entry,
+exit:p,pnl,reason
+});
+position=null;
+persist();
+}
+
+function render(){
+let equity=cash+(position?
+position.qty*(price||position.entry)*(1-fee):0);
+el('balance').textContent='Свободно: '+cash.toFixed(2)+' USDT';
+el('equity').textContent='Стоимость счёта: '+equity.toFixed(2)+' USDT';
+el('profit').textContent='Общий результат: '+(equity-100).toFixed(2)+' USDT';
+el('position').textContent=position?
+'Покупка: '+position.entry.toFixed(2)+
+' | Стоп: '+position.stop.toFixed(2)+
+' | Цель: '+position.target.toFixed(2):
+'Нет открытых сделок';
+let wins=history.filter(x=>x.pnl>0).length;
+el('stats').textContent='Сделок: '+history.length+
+' | Прибыльных: '+wins;
+el('history').replaceChildren();
+history.forEach(t=>{
+let p=document.createElement('p');
+p.style.color=t.pnl>=0?'#0ecb81':'#f6465d';
+p.textContent=t.date+' | '+t.reason+
+' | '+t.entry.toFixed(2)+' → '+t.exit.toFixed(2)+
+' | '+t.pnl.toFixed(2)+' USDT';
+el('history').appendChild(p);
+});
+}
+
+function draw(rows){
+let c=el('chart'),ctx=c.getContext('2d');
+c.width=Math.max(280,c.clientWidth);
+c.height=250;
+let hi=Math.max(...rows.map(x=>+x[2]));
+let lo=Math.min(...rows.map(x=>+x[3]));
+let y=v=>10+(hi-v)/(hi-lo||1)*230;
+let w=c.width/rows.length;
+rows.forEach((r,i)=>{
+let o=+r[1],h=+r[2],l=+r[3],p=+r[4];
+let x=i*w+w/2;
+ctx.strokeStyle=ctx.fillStyle=p>=o?'#0ecb81':'#f6465d';
+ctx.beginPath();
+ctx.moveTo(x,y(h));
+ctx.lineTo(x,y(l));
+ctx.stroke();
+ctx.fillRect(x-w*.3,Math.min(y(o),y(p)),
+w*.6,Math.max(1,Math.abs(y(o)-y(p))));
+});
+}
+
+async function update(){
+if(busy)return;
+busy=true;
+try{
+let [a,b]=await Promise.all([
+candles('15m'),candles('1h')
+]);
+price=+a.at(-1)[4];
+let closed=a.filter(x=>+x[6]<Date.now());
+let hourly=b.filter(x=>+x[6]<Date.now());
+let i=indicators(closed);
+let h=indicators(hourly);
+let candle=+closed.at(-1)[0];
+let bullish=i.ema20>i.ema50&&
+i.macd>i.signal&&i.rsi>50&&i.rsi<70&&
+h.ema20>h.ema50;
+el('price').textContent=price.toFixed(2)+' USDT';
+el('analysis').textContent=
+'RSI: '+i.rsi.toFixed(2)+
+' | MACD: '+i.macd.toFixed(2)+
+' | '+(bullish?'Условия покупки выполнены':'Ожидание сигнала');
+if(active){
+if(position){
+if(price<=position.stop)
+closeTrade(price,'Стоп-лосс');
+else if(price>=position.target)
+closeTrade(price,'Тейк-профит');
+lastCandle=candle;
+}else if(candle>lastCandle){
+lastCandle=candle;
+if(bullish)openTrade(price);
+}
+persist();
+}
+draw(a.slice(-60));
+el('status').textContent=
+(active?'🟢 Агент работает':'Агент остановлен')+
+' | '+new Date().toLocaleTimeString()+
+(storageOK?'':' | Ошибка сохранения');
+render();
+}catch(e){
+el('status').textContent='Нет данных Binance. Сделки приостановлены до восстановления связи.';
+}finally{busy=false;}
+}
+
+function start(){
+active=true;
+update();
+}
+
+function stop(){
+active=false;
+el('status').textContent='Агент остановлен. Открытая виртуальная позиция не контролируется.';
+}
+
+render();
+update();
+setInterval(update,15000);
+</script>
+</body>
+</html>
