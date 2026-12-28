@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binance AI Trader 4.1</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b1018;color:white;font:16px Arial;padding:16px;margin:0}
+h1{color:#f0b90b;font-size:25px}
+section{background:#161e2b;padding:16px;margin:12px 0;border-radius:12px}
+button,select{padding:12px;margin:5px;border:0;border-radius:8px;font-weight:bold}
+button{cursor:pointer}
+.start{background:#0ecb81}
+.stop{background:#f6465d;color:white}
+.price{color:#f0b90b;font-size:24px}
+small{color:#aab5c5}
+.coin{border-bottom:1px solid #394150;padding:12px 0}
+</style>
+</head>
+<body>
+
+<h1>🤖 Binance AI Trader 4.1</h1>
+<p>Автоматическая виртуальная торговля</p>
+
+<section>
+<button class="start" id="start">▶ Запустить</button>
+<button class="stop" id="stop">■ Остановить</button>
+
+<p id="status">Агент остановлен</p>
+
+<label>Риск на сделку:
+<select id="risk">
+<option value="0.5">0,5%</option>
+<option value="1" selected>1%</option>
+<option value="2">2%</option>
+<option value="3">3%</option>
+</select>
+</label>
+<p><small>Общий расчётный риск до 3%</small></p>
+</section>
+
+<section>
+<h2>💰 Виртуальный счёт</h2>
+<p id="balance"></p>
+<p id="equity"></p>
+<p id="profit"></p>
+<p id="stats"></p>
+<small>Стоп-лосс 1% · Тейк-профит 2% · Комиссия 0,1% за операцию</small>
+</section>
+
+<section>
+<h2>📊 Анализ рынка</h2>
+<div id="market"></div>
+</section>
+
+<section>
+<h2>📋 История сделок</h2>
+<div id="history"></div>
+</section>
+
+<script>
+const el=id=>document.getElementById(id);
+const symbols=['BTC','ETH','SOL'];
+const fee=0.001;
+const key='trader41-v1';
+
+let state={
+cash:100,
+positions:{},
+history:[],
+last:{}
+};
+
+let active=false;
+let busy=false;
+let prices={};
+let signals={};
+let storageOK=true;
+
+try{
+let saved=JSON.parse(localStorage.getItem(key));
+if(saved)state=saved;
+}catch(e){
+storageOK=false;
+}
+
+function save(){
+try{
+localStorage.setItem(key,JSON.stringify(state));
+}catch(e){
+storageOK=false;
+}
+}
+
+function ema(a,n){
+let v=a[0],k=2/(n+1);
+return a.map(x=>v=x*k+v*(1-k));
+}
+
+function rsi(a,n=14){
+let g=0,l=0;
+for(let i=1;i<=n;i++){
+let d=a[i]-a[i-1];
+g+=Math.max(d,0);
+l+=Math.max(-d,0);
+}
+g/=n;
+l/=n;
+for(let i=n+1;i<a.length;i++){
+let d=a[i]-a[i-1];
+g=(g*(n-1)+Math.max(d,0))/n;
+l=(l*(n-1)+Math.max(-d,0))/n;
+}
+return l===0?(g===0?50:100):100-100/(1+g/l);
+}
+
+async function candles(symbol,interval){
+let url='https://data-api.binance.vision/api/v3/klines?symbol='+symbol+'USDT&interval='+interval+'&limit=250';
+let response=await fetch(url,{cache:'no-store'});
+if(!response.ok)throw Error('API');
+let rows=await response.json();
+if(!Array.isArray(rows)||rows.length<100)
+throw Error('Данные');
+return rows;
+}
+
+function indicators(rows){
+let a=rows.filter(x=>+x[6]<Date.now()).map(x=>+x[4]);
+if(a.length<60)throw Error('Мало данных');
+let f=ema(a,12),s=ema(a,26);
+let macd=f.map((v,i)=>v-s[i]);
+
+return {
+rsi:rsi(a),
+ema20:ema(a,20).at(-1),
+ema50:ema(a,50).at(-1),
+macd:macd.at(-1),
+signal:ema(macd,9).at(-1)
+};
+}
+
+function equity(){
+return state.cash+
+Object.entries(state.positions).reduce(
+(v,[c,p])=>v+p.qty*(prices[c]||p.entry)*(1-fee),0
+);
+}
+
+function openTrade(c,p){
+let eq=equity();
+let risk=Number(el('risk').value)/100;
+let used=Object.values(state.positions)
+.reduce((a,q)=>a+q.risk,0);
+
+let budget=Math.max(0,Math.min(
+eq*risk,
+eq*0.03-used
+));
+
+let stop=p*0.99;
+let loss=p*(1+fee)-stop*(1-fee);
+
+let qty=Math.min(
+budget/loss,
+state.cash/(p*(1+fee))
+);
+
+if(qty<=0)return;
+
+let cost=qty*p*(1+fee);
+state.cash-=cost;
+
+state.positions[c]={
+entry:p,
+qty,
+cost,
+stop,
+target:p*1.02,
+risk:qty*loss
+};
+
+save();
+}
+
+function closeTrade(c,p,reason){
+let q=state.positions[c];
+let proceeds=q.qty*p*(1-fee);
+let pnl=proceeds-q.cost;
+
+state.cash+=proceeds;
+
+state.history.unshift({
+coin:c,
+date:new Date().toLocaleString(),
+entry:q.entry,
+exit:p,
+pnl,
+reason
+});
+
+delete state.positions[c];
+save();
+}
+
+function render(){
+let eq=equity();
+
+el('balance').textContent=
+'Свободно: '+state.cash.toFixed(2)+' USDT';
+
+el('equity').textContent=
+'Стоимость счёта: '+eq.toFixed(2)+' USDT';
+
+el('profit').textContent=
+'Общий результат: '+(eq-100).toFixed(2)+' USDT';
+
+el('profit').style.color=
+eq>=100?'#0ecb81':'#f6465d';
+
+let wins=state.history.filter(x=>x.pnl>0).length;
+
+el('stats').textContent=
+'Сделок: '+state.history.length+
+' | Прибыльных: '+wins;
+
+el('market').replaceChildren();
+
+for(let c of symbols){
+let q=state.positions[c];
+let h=state.history.filter(x=>x.coin===c);
+let pnl=h.reduce((a,x)=>a+x.pnl,0);
+
+let div=document.createElement('div');
+div.className='coin';
+
+let lines=[
+c+'/USDT',
+'Цена: '+(prices[c]?.toFixed(2)||'—')+' USDT',
+'RSI: '+(signals[c]?.rsi?.toFixed(2)||'—'),
+'Сигнал: '+(signals[c]?.label||'Ожидание'),
+q?'Вход: '+q.entry.toFixed(2):'Нет открытой сделки',
+q?'Стоп: '+q.stop.toFixed(2)+' | Цель: '+q.target.toFixed(2):'',
+'Сделок: '+h.length+' | Результат: '+pnl.toFixed(2)+' USDT'
+];
+
+lines.filter(Boolean).forEach((line,i)=>{
+let p=document.createElement('p');
+p.textContent=line;
+if(i===0)p.style.fontWeight='bold';
+if(i===1)p.className='price';
+div.appendChild(p);
+});
+
+el('market').appendChild(div);
+}
+
+el('history').replaceChildren();
+
+state.history.slice(0,100).forEach(t=>{
+let p=document.createElement('p');
+p.style.color=t.pnl>=0?'#0ecb81':'#f6465d';
+
+p.textContent=t.date+' | '+t.coin+
+' | '+t.reason+
+' | '+t.entry.toFixed(2)+
+' → '+t.exit.toFixed(2)+
+' | '+t.pnl.toFixed(2)+' USDT';
+
+el('history').appendChild(p);
+});
+}
+
+async function update(){
+if(busy)return;
+busy=true;
+
+try{
+let data=await Promise.all(symbols.map(async c=>{
+let [a,b]=await Promise.all([
+candles(c,'15m'),
+candles(c,'1h')
+]);
+
+let i=indicators(a);
+let h=indicators(b);
+let p=+a.at(-1)[4];
+
+if(!Number.isFinite(p)||p<=0)
+throw Error('Цена');
+
+let closed=a.filter(x=>+x[6]<Date.now());
+
+let bullish=
+i.ema20>i.ema50&&
+i.macd>i.signal&&
+i.rsi>50&&
+i.rsi<70&&
+h.ema20>h.ema50;
+
+return {
+c,p,i,bullish,
+bar:+closed.at(-1)[0]
+};
+}));
+
+for(let d of data){
+prices[d.c]=d.p;
+signals[d.c]={
+rsi:d.i.rsi,
+label:d.bullish?'Условия покупки выполнены':'Ожидание'
+};
+}
+
+if(active){
+
+for(let {c,p,bar} of data){
+let q=state.positions[c];
+
+if(q){
+if(p<=q.stop){
+closeTrade(c,p,'Стоп-лосс');
+state.last[c]=bar;
+}else if(p>=q.target){
+closeTrade(c,p,'Тейк-профит');
+state.last[c]=bar;
+}
+}
+}
+
+for(let {c,p,bullish,bar} of data){
+if(state.positions[c])continue;
+if(bar<=(state.last[c]||0))continue;
+
+state.last[c]=bar;
+
+if(bullish)openTrade(c,p);
+}
+
+save();
+}
+
+el('status').textContent=
+(active?'🟢 Агент работает':'Агент остановлен')+
+' | '+new Date().toLocaleTimeString()+
+(storageOK?'':' | Ошибка сохранения');
+
+render();
+
+}catch(e){
+el('status').textContent=
+'Нет данных Binance. Сделки временно приостановлены.';
+}finally{
+busy=false;
+}
+}
+
+el('start').onclick=()=>{
+active=true;
+update();
+};
+
+el('stop').onclick=()=>{
+active=false;
+el('status').textContent=
+'Агент остановлен. Открытые позиции не контролируются.';
+};
+
+render();
+update();
+setInterval(update,15000);
+</script>
+</body>
+</html>
