@@ -1,60 +1,211 @@
-<!doctype html><html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1020"><link rel="manifest" href="./manifest.json"><title>Binance AI Trader 2.0</title>
-<link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon-192.png"><style>
-:root{color-scheme:dark;--bg:#0b1020;--p:#151d30;--m:#9aa7bd;--l:#26334c;--g:#f0b90b;--up:#25c685;--dn:#ff667a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:15px system-ui}main{max-width:720px;margin:auto;padding:18px 16px 34px}
-header{display:flex;gap:12px;align-items:center;margin:6px 0 20px}.logo{width:46px;height:46px;border-radius:14px;background:var(--g);color:#111;display:grid;place-items:center;font-size:25px;font-weight:900}h1{font-size:19px;margin:0}header small,.muted,.note,.status{color:var(--m)}
-.panel{background:var(--p);border:1px solid var(--l);border-radius:17px;padding:16px;margin:12px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.price{font-size:29px;font-weight:750;margin:5px 0}.pair{font-weight:700;font-size:17px}.tag,.pill{padding:7px 10px;border-radius:9px;background:#202c43;color:#cbd5e1;font-size:13px;border:0}
-button{background:#202c43;color:white;border:1px solid #35445f;border-radius:12px;padding:11px 13px;font:inherit}.pill.active{background:var(--g);color:#111;font-weight:700}
-.primary{background:var(--g);color:#171717;border:0;font-weight:800;width:100%;padding:15px;margin-top:12px}.signal{font-size:20px;font-weight:800;margin:7px 0}.green{color:var(--up)}.red{color:var(--dn)}.yellow{color:var(--g)}
-.grid,.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric,.subcard{background:#10182a;border-radius:12px;padding:12px;min-width:0}.metric b{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}.label{font-size:12px;color:var(--m)}
-canvas{width:100%;height:180px;display:block}ul{padding-left:19px;color:#d8dfeb;line-height:1.55}.note,.status{font-size:12px;line-height:1.5}.status{margin-top:8px}.subcard h3{margin:0 0 8px;font-size:15px}.subcard .signal{font-size:15px}
-.warning{border-left:3px solid var(--g);padding:10px;background:#211e16;border-radius:8px;color:#f5df9b;line-height:1.5}footer{text-align:center;color:var(--m);font-size:11px;padding:15px}
-@media(max-width:420px){.cards{grid-template-columns:1fr}.price{font-size:26px}}
-</style></head><body><main>
-<header><div class="logo">₿</div><div><h1>BINANCE AI TRADER 2.0</h1><small>Учебный помощник · Binance Spot · без ордеров</small></div></header>
-<section class="panel"><div class="row"><span class="pair">BTC / USDT</span><span class="tag">BINANCE SPOT</span></div>
-<div class="price" id="price">Загрузка…</div><div id="change" class="muted">Получаем рыночные данные</div>
-<div class="status" id="updated">Источник: публичные данные Binance</div><div class="status">Автообновление котировок: каждые 30 секунд</div></section>
-<section class="panel"><div class="row"><b>График цены</b><div><button class="pill active" id="tf15">15м</button> <button class="pill" id="tf1h">1ч</button></div></div>
-<canvas id="chart" width="640" height="220"></canvas><div class="note">Упрощённый график закрытий свечей, не полноценный терминал Binance.</div></section>
-<section class="panel"><div class="row"><b>Сводный анализ</b><span class="tag" id="sync">Ожидание</span></div>
-<div class="signal yellow" id="overall">Ожидание анализа</div><div class="muted" id="summary">Нажми «Обновить и проанализировать».</div><div id="reversal" style="margin-top:12px"></div>
-<div class="cards" style="margin-top:13px"><div class="subcard"><h3>Таймфрейм 1 час</h3><div id="hSignal" class="signal yellow">Нет данных</div><div id="hBrief" class="note">—</div></div>
-<div class="subcard"><h3>Таймфрейм 15 минут</h3><div id="mSignal" class="signal yellow">Нет данных</div><div id="mBrief" class="note">—</div></div></div>
-<button class="primary" id="analyze">ОБНОВИТЬ И ПРОАНАЛИЗИРОВАТЬ</button><div class="status" id="status">Готов к запуску.</div></section>
-<section class="panel"><b>Показатели выбранного графика</b><div class="grid" style="margin-top:12px">
-<div class="metric"><span class="label">EMA 50</span><b id="ema50">—</b></div><div class="metric"><span class="label">EMA 200</span><b id="ema200">—</b></div>
-<div class="metric"><span class="label">RSI 14</span><b id="rsi">—</b></div><div class="metric"><span class="label">Объём / средний</span><b id="vol">—</b></div></div><ul id="details"><li>Показатели появятся после анализа.</li></ul></section>
-<section class="panel"><b>Как читать результат</b><ul><li><b class="green">Потенциальный рост</b> — индикаторы указывают вверх.</li><li><b class="red">Потенциальное снижение</b> — индикаторы указывают вниз.</li><li><b class="yellow">Ожидание</b> — сигналы смешанные.</li><li><b class="yellow">Возможен разворот</b> — предварительные признаки смены импульса, не подтверждение.</li></ul>
-<p class="note">Учебная техническая оценка, не прогноз и не рекомендация купить или продать. Индикаторы могут ошибаться. Приложение не размещает ордера и не запрашивает API-ключи.</p></section>
-<footer>Binance AI Trader 2.0 · Учебная версия</footer></main>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binance AI Trader 3.0</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b1018;color:#eee;font:16px Arial;margin:0;padding:16px}
+h1{color:#f0b90b;font-size:25px}
+section{background:#161e2b;border:1px solid #303a48;border-radius:12px;padding:16px;margin:12px 0}
+button,select,input{padding:12px;border:1px solid #485363;border-radius:8px;background:#202938;color:white;margin:4px;max-width:100%}
+button{background:#f0b90b;color:#111;font-weight:bold;cursor:pointer}
+canvas{width:100%;height:280px}
+#price{font-size:32px;color:#f0b90b}
+small{color:#aab5c5}
+</style>
+</head>
+<body>
+<h1>🤖 BINANCE AI TRADER 3.0</h1>
+<small>Учебный терминал · SPOT</small>
+<section>
+<select id="symbol">
+<option>BTCUSDT</option>
+<option>ETHUSDT</option>
+<option>BNBUSDT</option>
+<option>SOLUSDT</option>
+<option>XRPUSDT</option>
+</select>
+<select id="interval">
+<option value="15m">15 минут</option>
+<option value="1h">1 час</option>
+</select>
+<button onclick="update()">Обновить</button>
+<p id="price">—</p>
+<p id="status">Загрузка данных...</p>
+<canvas id="chart"></canvas>
+</section>
+<section>
+<h2>📊 Анализ рынка</h2>
+<p id="indicators">—</p>
+<p id="signal">—</p>
+<small>Оценка по индикаторам, не прогноз и не торговая рекомендация.</small>
+</section>
+<section>
+<h2>🛡 Управление риском</h2>
+Баланс USDT<br>
+<input id="balance" type="number" value="100" min="0"><br>
+Риск, %<br>
+<input id="risk" type="number" value="1" min="0" max="100"><br>
+Цена входа<br>
+<input id="entry" type="number" step="any"><br>
+Стоп-лосс<br>
+<input id="stop" type="number" step="any"><br>
+<button onclick="calculate()">Рассчитать</button>
+<p id="result"></p>
+</section>
+<section>
+<h2>🎓 Учебный журнал</h2>
+<input id="note" placeholder="Запись о сделке">
+<button onclick="save()">Сохранить</button>
+<div id="journal"></div>
+</section>
 <script>
-const API='https://api.binance.com/api/v3', $=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-let selected='15m',D={};
-async function get(url){let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('Binance HTTP '+r.status);return r.json()}
-function parse(k){return{c:k.map(x=>+x[4]),v:k.map(x=>+x[5])}}
-function ema(a,p){let k=2/(p+1),e=a[0];for(let i=1;i<a.length;i++)e=a[i]*k+e*(1-k);return e}
-function rsi(a,end,p=14){let g=0,l=0;for(let i=end-p+1;i<=end;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}let ag=g/p,al=l/p;return al===0?100:100-100/(1+ag/al)}
-function draw(a){let c=$('chart'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);if(!a.length)return;let lo=Math.min(...a),hi=Math.max(...a),pad=18,s=(hi-lo)||1;x.strokeStyle='#26334c';for(let j=1;j<4;j++){let y=j*h/4;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}x.strokeStyle='#f0b90b';x.lineWidth=3;x.beginPath();a.forEach((v,i)=>{let xx=pad+i*(w-2*pad)/(a.length-1),yy=h-pad-(v-lo)/s*(h-2*pad);i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.stroke()}
-async function fetchAll(){let [t,k15,k1h]=await Promise.all([get(API+'/ticker/24hr?symbol=BTCUSDT'),get(API+'/klines?symbol=BTCUSDT&interval=15m&limit=250'),get(API+'/klines?symbol=BTCUSDT&interval=1h&limit=250')]);D['15m']=parse(k15);D['1h']=parse(k1h);let p=+t.lastPrice,ch=+t.priceChangePercent;$('price').textContent='$'+fmt(p);$('change').textContent=(ch>=0?'+':'')+ch.toFixed(2)+'% за 24 часа';$('change').className=ch>=0?'green':'red';$('updated').textContent='Последнее обновление: '+new Date().toLocaleTimeString();draw(D[selected].c.slice(-80))}
-function analyze(tf){let {c,v}=D[tf];if(!c||c.length<205)throw Error('Недостаточно свечей: '+tf);let i=c.length-1,e50=ema(c,50),e200=ema(c,200),rv=rsi(c,i),prev=rsi(c,i-1),avg=v.slice(-21,-1).reduce((a,b)=>a+b,0)/20,vr=avg?v[i]/avg:0,up=0,down=0,why=[];
-if(e50>e200){up++;why.push('EMA 50 выше EMA 200 — признак восходящего тренда.')}else{down++;why.push('EMA 50 ниже EMA 200 — признак нисходящего тренда.')}
-if(c[i]>e50){up++;why.push('Цена выше EMA 50.')}else{down++;why.push('Цена ниже EMA 50.')}
-if(rv>55){up++;why.push('RSI выше 55 — импульс относительно сильный.')}else if(rv<45){down++;why.push('RSI ниже 45 — импульс относительно слабый.')}else why.push('RSI в нейтральной зоне.');
-why.push(vr>1.3?'Объём последней свечи выше среднего более чем на 30%.':'Объём не показывает выраженного всплеска.');
-let title='ОЖИДАНИЕ',cls='yellow',brief='Сигналы смешанные.';if(up>=2&&up>down){title='ПОТЕНЦИАЛЬНЫЙ РОСТ';cls='green';brief='Большинство индикаторов указывает вверх.'}if(down>=2&&down>up){title='ПОТЕНЦИАЛЬНОЕ СНИЖЕНИЕ';cls='red';brief='Большинство индикаторов указывает вниз.'}
-let reversal=null;if(rv<35&&rv>prev&&c[i]>c[i-1])reversal='Возможен отскок вверх: RSI ниже 35 начал расти, последняя цена выше предыдущей.';if(rv>65&&rv<prev&&c[i]<c[i-1])reversal='Возможен откат вниз: RSI выше 65 начал снижаться, последняя цена ниже предыдущей.';
-return{tf,e50,e200,rv,vr,up,down,title,cls,brief,why,reversal}}
-function render(){let h=analyze('1h'),m=analyze('15m');$('hSignal').textContent=h.title;$('hSignal').className='signal '+h.cls;$('hBrief').textContent='RSI '+h.rv.toFixed(1)+' · EMA50 '+fmt(h.e50);$('mSignal').textContent=m.title;$('mSignal').className='signal '+m.cls;$('mBrief').textContent='RSI '+m.rv.toFixed(1)+' · EMA50 '+fmt(m.e50);
-let title='ОЖИДАНИЕ',cls='yellow',sum='Таймфреймы расходятся или нет достаточного подтверждения.';if(h.cls===m.cls&&h.cls!=='yellow'){title=h.title;cls=h.cls;sum='Оба таймфрейма показывают одинаковое направление. Это не гарантия продолжения движения.'}
-$('overall').textContent=title;$('overall').className='signal '+cls;$('summary').textContent=sum;let rev=[];if(h.reversal)rev.push('1 час: '+h.reversal);if(m.reversal)rev.push('15 минут: '+m.reversal);$('reversal').innerHTML=rev.length?'<div class="warning"><b>Предварительное предупреждение о возможном развороте</b><br>'+rev.join('<br>')+'<br><small>Это ранний признак, а не подтверждённый разворот.</small></div>':'<div class="note">Явного предварительного признака разворота по простому правилу RSI пока нет.</div>';
-let a=analyze(selected);$('ema50').textContent=fmt(a.e50);$('ema200').textContent=fmt(a.e200);$('rsi').textContent=a.rv.toFixed(1);$('vol').textContent=a.vr.toFixed(2)+'×';$('details').innerHTML=a.why.map(x=>'<li>'+x+'</li>').join('');$('sync').textContent='Оба интервала обновлены';$('status').textContent='Анализ завершён: '+new Date().toLocaleTimeString()}
-async function refresh(){let b=$('analyze');if(b.disabled)return;b.disabled=true;try{$('status').textContent='Обновляем котировки и свечи…';await fetchAll();render()}catch(e){$('status').textContent='Ошибка: '+e.message+' Проверь интернет и попробуй позже.'}finally{b.disabled=false}}
-$('analyze').onclick=refresh;$('tf15').onclick=()=>{selected='15m';$('tf15').classList.add('active');$('tf1h').classList.remove('active');if(D['15m']){draw(D['15m'].c.slice(-80));render()}};$('tf1h').onclick=()=>{selected='1h';$('tf1h').classList.add('active');$('tf15').classList.remove('active');if(D['1h']){draw(D['1h'].c.slice(-80));render()}};
-refresh();setInterval(refresh,30000);
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+const el=id=>document.getElementById(id);
+let busy=false;
+
+function ema(a,n){
+let k=2/(n+1),v=a[0];
+return a.map(x=>v=x*k+v*(1-k));
+}
+
+function rsi(a,n=14){
+let g=0,l=0;
+for(let i=1;i<=n;i++){
+let d=a[i]-a[i-1];
+g+=Math.max(d,0);
+l+=Math.max(-d,0);
+}
+g/=n;l/=n;
+for(let i=n+1;i<a.length;i++){
+let d=a[i]-a[i-1];
+g=(g*(n-1)+Math.max(d,0))/n;
+l=(l*(n-1)+Math.max(-d,0))/n;
+}
+return l===0?(g===0?50:100):100-100/(1+g/l);
+}
+
+async function update(){
+if(busy)return;
+busy=true;
+el('status').textContent='Загрузка...';
+el('signal').textContent='—';
+el('indicators').textContent='—';
+el('price').textContent='—';
+try{
+let symbol=el('symbol').value;
+let interval=el('interval').value;
+let url='https://data-api.binance.vision/api/v3/klines?symbol='+symbol+'&interval='+interval+'&limit=250';
+let response=await fetch(url);
+if(!response.ok)throw Error('API');
+let rows=await response.json();
+if(!Array.isArray(rows)||rows.length<60)throw Error('Данные');
+if(symbol!==el('symbol').value||interval!==el('interval').value)return;
+let closed=rows.filter(x=>Number(x[6])<Date.now());
+let a=closed.map(x=>Number(x[4]));
+let price=Number(rows.at(-1)[4]);
+let e20=ema(a,20).at(-1);
+let e50=ema(a,50).at(-1);
+let e12=ema(a,12);
+let e26=ema(a,26);
+let macd=e12.map((x,i)=>x-e26[i]);
+let m=macd.at(-1);
+let s=ema(macd,9).at(-1);
+let r=rsi(a);
+el('price').textContent=price.toFixed(2)+' USDT';
+el('status').textContent=symbol+' · '+new Date().toLocaleTimeString();
+if(!el('entry').value)el('entry').value=price;
+el('indicators').textContent=
+'RSI: '+r.toFixed(2)+
+' | EMA20: '+e20.toFixed(2)+
+' | EMA50: '+e50.toFixed(2)+
+' | MACD: '+m.toFixed(4)+
+' | Signal: '+s.toFixed(4);
+let trend='🟡 Смешанные сигналы';
+if(e20>e50&&m>s&&r<70&&r>50)
+trend='🟢 Бычьи признаки';
+if(e20<e50&&m<s&&r>30&&r<50)
+trend='🔴 Медвежьи признаки';
+el('signal').textContent=trend;
+draw(rows.slice(-60));
+}catch(e){
+el('status').textContent='Нет данных Binance. Проверь интернет или доступность API.';
+let c=el('chart');
+c.getContext('2d').clearRect(0,0,c.width,c.height);
+}finally{busy=false;}
+}
+
+function draw(rows){
+let c=el('chart'),ctx=c.getContext('2d');
+c.width=Math.max(280,c.clientWidth);
+c.height=280;
+let hi=Math.max(...rows.map(x=>+x[2]));
+let lo=Math.min(...rows.map(x=>+x[3]));
+let y=v=>15+(hi-v)/(hi-lo||1)*250;
+let w=c.width/rows.length;
+ctx.clearRect(0,0,c.width,c.height);
+rows.forEach((r,i)=>{
+let o=+r[1],h=+r[2],l=+r[3],p=+r[4];
+let x=i*w+w/2;
+ctx.strokeStyle=ctx.fillStyle=p>=o?'#0ecb81':'#f6465d';
+ctx.beginPath();
+ctx.moveTo(x,y(h));
+ctx.lineTo(x,y(l));
+ctx.stroke();
+ctx.fillRect(x-w*.32,Math.min(y(o),y(p)),w*.64,Math.max(1,Math.abs(y(o)-y(p))));
+});
+}
+
+function calculate(){
+let b=+el('balance').value;
+let r=+el('risk').value;
+let e=+el('entry').value;
+let s=+el('stop').value;
+if(!(b>0&&r>0&&r<=100&&e>0&&s>0&&s<e)){
+el('result').textContent='Проверь значения. Для покупки стоп должен быть ниже входа.';
+return;
+}
+let loss=b*r/100;
+let qty=Math.min(loss/(e-s),b/e);
+el('result').textContent=
+'Объём: '+qty.toFixed(8)+
+' | Сумма: '+(qty*e).toFixed(2)+
+' USDT | Расчётный риск: '+(qty*(e-s)).toFixed(2)+' USDT без комиссий и проскальзывания';
+}
+
+function readJournal(){
+try{return JSON.parse(localStorage.getItem('trader3')||'[]');}
+catch(e){return [];}
+}
+function save(){
+let note=el('note').value.trim();
+if(!note)return;
+let a=readJournal();
+a.unshift(new Date().toLocaleString()+' — '+note);
+try{
+localStorage.setItem('trader3',JSON.stringify(a));
+el('note').value='';
+showJournal();
+}catch(e){alert('Не удалось сохранить запись');}
+}
+function showJournal(){
+el('journal').replaceChildren();
+readJournal().forEach(x=>{
+let p=document.createElement('p');
+p.textContent=x;
+el('journal').appendChild(p);
+});
+}
+el('symbol').onchange=()=>{
+el('entry').value='';
+el('stop').value='';
+update();
+};
+el('interval').onchange=update;
+showJournal();
+update();
+setInterval(update,30000);
+</script>
+</body>
+</html>
